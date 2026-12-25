@@ -1,0 +1,220 @@
+﻿@model IEnumerable<ProyectoTodoFrenosWeb.ViewModels.CartItemViewModel>
+@{
+    ViewData["Title"] = "Carrito de Compras";
+}
+<link href="~/estilos/css/shoppingcart.css" rel="stylesheet" />
+
+<div class="container m-5">
+    @if (Model == null || !Model.Any())
+    {
+        <div class="d-flex justify-content-center align-items-center">
+            <div class="text-center custom-margin-cart">
+                <i class="fas fa-shopping-cart fa-3x mb-3" style="color: #ff8000;"></i>
+                <h1 class="display-4" style="color: #333333; font-family: 'Arial', sans-serif;">Tu carrito está vacío</h1>
+                <p class="lead" style="color: #666666; font-size: 18px;">Parece que no has agregado ningún producto a tu carrito todavía.</p>
+                <a asp-controller="Products" asp-action="IndexCliente" class="btn btn-agree mt-4">Ver Productos</a>
+            </div>
+        </div>
+
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-8">
+                @foreach (var item in Model)
+                {
+                    <div class="card mb-3 position-relative">
+                        <div class="position-absolute top-0 end-0 m-2">
+                            <form action="@Url.Action("DeleteProductCart", "ShoppingCarts")" method="post" class="d-inline">
+                                <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <button type="submit" class="btn btn-delete" title="Eliminar">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </form>
+                        </div>
+                        <div class="row no-gutters">
+                            @if (item.ImageProduct != null && item.ImageProduct.Length > 0)
+                            {
+                                <div class="col-md-3">
+                                    <img class="card-img rounded-0 img-fluid" alt="Imagen" src="data:image/jpeg;base64,@(Convert.ToBase64String(item.ImageProduct))" style="width:250px !important; height:150px!important" />
+                                </div>
+                                <div class="col-md-9">
+                                    <div class="card-body d-flex align-items-center">
+                                        <div class="me-2">
+                                            <h5 class="card-title">Producto: @item.ProductName</h5>
+                                            <p class="card-text price-with-q" data-base-price="@item.Price">Precio:₡@item.Price</p>
+                                        </div>
+                                        <form>
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+                                            <div class="d-flex align-items-center">
+                                                <input type="number" class="form-control" name="quantity" value="@item.Quantity" min="1" max="@item.Stock"
+                                                       onchange="updateQuantity(this)" data-cart-item-id="@item.CartItemId" data-max-stock="@item.Stock" style="max-width: 80px;" />
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header" style="background-color: #007bff; color: white; padding: 10px 15px; font-size: 18px; font-weight: bold;">
+                        Resumen de la Orden
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">Productos</h5>
+                        <ul class="list-group mb-3" id="order-summary">
+                            @foreach (var item in Model)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        @item.ProductName <span class="product-quantity" data-cart-item-id="@item.CartItemId">@item.Quantity</span>
+                                    </div>
+                                    <span class="product-price d-none" data-cart-item-id="@item.CartItemId">
+                                        ₡@(item.Price * item.Quantity)
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+                        <div>
+                            <p>Subtotal: ₡<span id="subtotal"></span></p>
+                            <p>IVA (13%): ₡<span id="tax"></span></p>
+                            <p>Total: ₡<span id="total"></span></p>
+                        </div>
+
+                        <form id="order-form" asp-action="ConfirmOrder" asp-controller="Orders" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="userId" value="@User.FindFirstValue(ClaimTypes.NameIdentifier)" />
+                            <input type="hidden" name="cardId" value="@Model.FirstOrDefault().CartId" />
+
+                            @for (var i = 0; i < Model.Count(); i++)
+                            {
+                                var item = Model.ElementAt(i);
+                                <input type="hidden" name="cartItems[@i].ProductId" value="@item.ProductId" />
+                                <input type="hidden" name="cartItems[@i].CartItemId" value="@item.CartItemId" />
+                                <input type="hidden" name="cartItems[@i].Quantity" value="@item.Quantity" />
+                                <input type="hidden" name="cartItems[@i].Price" value="@item.Price" />
+                            }
+
+                            <button type="submit" class="btn btn-agree">Ordenar Carrito</button>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<script src="~/estilos/js/jquery-1.11.0.min.js"></script>
+<script>
+    //Validación de que no ponga letras ni caracteres
+    function validateInput(input) {
+        // Elimina caracteres no numéricos
+        input.value = input.value.replace(/[^0-9]/g, '');
+
+        // Verifica que el valor no sea mayor al máximo permitido
+        if (parseInt(input.value) > parseInt(input.max)) {
+            input.value = input.max;
+        }
+    }
+
+    //Validación para que no ingrese una cantidad superior al stock del producto
+    function validateQuantity(input) {
+        var quantity = parseInt(input.value);
+        var maxQuantity = parseInt(input.getAttribute('data-max-stock'));
+
+        if (quantity > maxQuantity) {
+            alert("La cantidad seleccionada es superior al stock de este producto");
+            return false;
+        }
+        else if(quantity === 0){
+            alert("La cantidad a ordenar debe ser minimo mayor a 0");
+            return false;
+        }
+        return true;
+    }
+
+    //Actualiza la cantidad de la base de datos
+    function updateQuantity(element) {
+        if (!validateQuantity(element)) {
+            return;
+        }
+
+        var cartItemId = element.getAttribute('data-cart-item-id');
+        var quantity = element.value;
+        var basePrice = parseFloat(element.closest('.card-body').querySelector('.price-with-q').getAttribute('data-base-price'));
+
+        // Actualiza el precio total en la vista
+        var newTotalPrice = (basePrice * quantity).toFixed(2);
+
+        // Actualiza el resumen de la orden
+        document.querySelector(`.product-quantity[data-cart-item-id="${cartItemId}"]`).textContent = `${quantity}`;
+        document.querySelector(`.product-price[data-cart-item-id="${cartItemId}"]`).textContent = '₡' + newTotalPrice;
+
+        updateOrderSummary();
+
+        var data = {
+            CartItemId: cartItemId,
+            Quantity: quantity
+        };
+
+        fetch('@Url.Action("UpdateQuantity", "ShoppingCarts")', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+            },
+            body: JSON.stringify(data)
+        })
+    }
+
+    //Da los datos del resumen de orden
+    document.addEventListener('DOMContentLoaded', function () {
+        updateOrderSummary();
+    });
+
+    function updateOrderSummary() {
+        var items = document.querySelectorAll('.card-body');
+        var subtotal = 0;
+
+        items.forEach(function (item) {
+            var priceElement = item.querySelector('.price-with-q');
+            var quantityElement = item.querySelector('input[name="quantity"]');
+
+            if (priceElement && quantityElement) {
+                var price = parseFloat(priceElement.getAttribute('data-base-price'));
+                var quantity = parseInt(quantityElement.value);
+                subtotal += price * quantity;
+            }
+        });
+
+        var tax = subtotal * 0.13;
+        var total = subtotal + tax;
+
+        document.getElementById('subtotal').textContent = subtotal.toFixed(2);
+        document.getElementById('tax').textContent = tax.toFixed(2);
+        document.getElementById('total').textContent = total.toFixed(2);
+    }
+
+    document.getElementById("order-form").addEventListener("submit", function (event) {
+        event.preventDefault(); 
+
+        Swal.fire({
+            icon: 'success',
+            title: '¡Orden Confirmada!',
+            html: `
+                <p>Tu orden ha sido realizada con éxito. Puedes verificar el estado en el apartado <strong>"Lista de Pedidos"</strong> dentro de tu perfil de usuario.</p>
+                <p>Recuerda que debes recoger y pagar tu pedido en el taller dentro de un plazo de <strong>tres días hábiles</strong>.</p>
+            `,
+            confirmButtonText: 'Entendido',
+            confirmButtonColor: '#007bff'
+        }).then(() => {
+            event.target.submit();
+        });
+    });
+</script>

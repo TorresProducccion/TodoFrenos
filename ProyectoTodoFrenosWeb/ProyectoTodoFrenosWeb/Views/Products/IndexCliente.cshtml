@@ -1,0 +1,161 @@
+﻿@model IEnumerable<DAL.Models.Product>
+
+@{
+    ViewData["Title"] = "Lista de Productos";
+}
+<link href="~/estilos/css/custom.css" rel="stylesheet" />
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 text-center mb-2">
+            <h2 class="text-center mb-3">Productos</h2>
+        </div>
+       
+    </div>
+
+    
+    @if (!SignInManager.IsSignedIn(User))
+    {
+        <div class="alert alert-secondary text-center mb-4" style="font-weight:bold !important;" role="alert">
+            ¡Atención! Para adquirir productos, debes iniciar sesión.
+            <a href="/Identity/Account/Login" class="btn btn-agree btn-sm ms-3">Iniciar sesión</a>
+        </div>
+    }
+
+    <!-- Buscador -->
+    <div class="search-bar">
+        <i class="fa fa-search search-icon"></i>
+        <input type="text" id="searchInput" class="search-input" placeholder="Buscar productos...">
+    </div>
+
+    <div id="noProductMessage" class="no-product-message mt-3" style="display: none;">
+        No se encontraron productos que coincidan con su búsqueda.
+    </div>
+
+    <div class="product-grid" id="productGrid">
+        @foreach (var producto in Model)
+        {
+            <div class="flip-card">
+                <div class="flip-card-inner">
+                    <!-- Parte frontal de la tarjeta -->
+                    <div class="flip-card-front">
+                        @if (producto.ImageProduct != null && producto.ImageProduct.Length > 0)
+                        {
+                            <img alt="Imagen" src="data:image/jpeg;base64,@(Convert.ToBase64String(producto.ImageProduct))" />
+                        }
+                        else
+                        {
+                            <span>Sin imagen</span>
+                        }
+                    </div>
+
+                    <!-- Parte trasera de la tarjeta -->
+                    <div class="flip-card-back">
+                        @if (producto.Stock > 0 && producto.StateProdc)
+                        {
+                            <div class="product-name">@producto.ProductName</div>
+                            <div class="product-price">₡@producto.Price</div>
+                            <div class="product-price">Cantidad: @producto.Stock</div>
+                            @if (SignInManager.IsSignedIn(User) && User.IsInRole("User"))
+                            {
+                                @using (Html.BeginForm("AddToCart", "Products", FormMethod.Post))
+                                {
+                                    <input type="hidden" name="ProductId" value="@producto.ProductId" />
+                                    <input type="hidden" name="Quantity" class="form-control" value="1">
+                                    <input type="hidden" name="Stock" class="form-control" value="@producto.Stock">
+                                    <button type="submit" class="add-to-cart-btn"><i class="fa-solid fa-cart-plus me-2"></i>Agregar al Carrito</button>
+                                }
+                            }
+                        }
+                        else
+                        {
+                            <div class="product-unavailable">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <span>Producto no disponible</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+
+    <!-- Script para el buscador -->
+    <script src="~/estilos/js/jquery-1.11.0.min.js"></script>
+    <script>
+        document.getElementById('searchInput').addEventListener('input', function () {
+            var searchValue = this.value.toLowerCase().trim(); // Convertimos el valor de búsqueda a minúsculas y quitamos espacios
+            var products = document.querySelectorAll('.flip-card');
+            var foundProduct = false; // Variable para verificar si se encontró un producto
+
+            if (searchValue === "") {
+                // Si el campo de búsqueda está vacío, mostramos todos los productos
+                products.forEach(function (product) {
+                    product.style.display = 'flex'; // Mostrar todos los productos
+                });
+                document.getElementById('noProductMessage').style.display = 'none'; // Ocultar el mensaje de "Producto no encontrado"
+                return; // Salir de la función
+            }
+
+            products.forEach(function (product) {
+                var productNameElement = product.querySelector('.product-name'); // Seleccionamos el elemento
+
+                if (productNameElement) { // Verificamos si el elemento existe
+                    var productName = productNameElement.innerText.toLowerCase().trim(); // Convertimos el nombre del producto a minúsculas y quitamos espacios
+                    if (productName.includes(searchValue)) { // Comprobamos si contiene la cadena de búsqueda
+                        product.style.display = 'flex'; // Mostrar el producto
+                        foundProduct = true; // Se encontró un producto coincidente
+                    } else {
+                        product.style.display = 'none'; // Ocultar el producto
+                    }
+                } else {
+                    product.style.display = 'none'; // Si no hay nombre de producto, también lo ocultamos
+                }
+            });
+
+            // Mostrar o ocultar el mensaje de "Producto no encontrado" basado en si se encontró algún producto
+            var noProductMessage = document.getElementById('noProductMessage');
+            if (!foundProduct) {
+                noProductMessage.style.display = 'block'; // Mostrar el mensaje
+            } else {
+                noProductMessage.style.display = 'none'; // Ocultar el mensaje
+            }
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            // Obtén los valores de TempData y verifica si existen
+            var tempDataMessageOk = "@Html.Raw(TempData["MessageOk"])";
+            var tempDataMessageBad = "@Html.Raw(TempData["MessageBad"])";
+
+            // Si existe el mensaje de éxito
+            if (tempDataMessageOk && tempDataMessageOk.trim() !== "") {
+                Swal.fire({
+                    title: "Añadido",
+                    icon: "success",
+                    text: tempDataMessageOk,
+                    confirmButtonText: 'Aceptar',
+                });
+            }
+
+            // Si existe el mensaje de error
+            if (tempDataMessageBad && tempDataMessageBad.trim() !== "") {
+                Swal.fire({
+                    title: 'Importante',
+                    html: `
+                        <div style="font-size: 6rem !important; color: #FFC107; margin-bottom: 30px; display: flex; justify-content: center; align-items: center;">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                        </div>
+                        <p style="font-size: 1.2rem; font-weight: 400;">${tempDataMessageBad}</p>
+                    `,
+                    confirmButtonText: 'Aceptar'
+                });
+            }
+        }); 
+    </script>
+    
+  </div>
+
+
+
+

@@ -1,0 +1,87 @@
+﻿
+@{
+    ViewData["Title"] = "ListaVehiculos";
+}
+<div class="justify-content-center mt-5">
+    <h2 class="text-center mb-4" style="font-size: 28px; font-weight: 600; color: #333;">─ Mis Vehículos ─</h2>
+</div>
+<div class="container">
+    <div class="row justify-content-center m-2">
+        <div class="text-center">
+            <a class="btn btn-agree mb-2" style="font-weight:bold !important" href="@Url.Action("AgregarProductos","Producto")"> Agregar Nuevo Vehiculo </a>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 col-sm-12 mb-3">           
+            <div class="card" style="max-width: 400px;">
+                <img class="card-img-top" src="~/estilos/img/car-icon.png" alt="Card image cap">
+                <div class="card-body">
+                    <h4 class="card-title">Matricula: COS-507</h4>
+                    <p style="font-size:15px !important">Alberto Rodriguez</p>
+                    <div class="d-flex justify-content-between flex-wrap">
+                        <div class="mb-1">
+                            <a href="#" class="btn btn-agree btn-sm">Detalles</a>
+                        </div>
+                        <div class="mb-1">
+                            <a href="#" class="btn btn-modify btn-sm">Modificar</a>
+                        </div>
+                        <div class="mb-1">
+                            <a href="#" class="btn btn-delete btn-sm">Eliminar</a>
+                        </div>
+                    </div>
+                    <p class="card-text mt-3">Progreso</p>
+                    <span class="font-custom w-100">Ausente</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-5 col-sm-12 mb-3">
+            <div class="card" style="max-width: 400px;">
+                <img class="card-img-top" src="~/estilos/img/car-icon.png" alt="Card image cap">
+                <div class="card-body">
+                    <h4 class="card-title">Matricula: RIC-789</h4>
+                    <p style="font-size:15px !important">Alberto Rodriguez</p>
+                    <div class="d-flex justify-content-between flex-wrap">
+                        <div class="mb-1">
+                            <a href="#" class="btn btn-agree btn-sm">Detalles</a>
+                        </div>
+                        <div class="mb-1">
+                            <a href="#" class="btn btn-modify btn-sm">Modificar</a>
+                        </div>
+                        <div class="mb-1">
+                            <a href="#" class="btn btn-delete btn-sm">Eliminar</a>
+                        </div>
+                    </div>
+                    <p class="card-text mt-3">Progreso</p>
+                    <span class="font-custom w-100">Pendiente</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-5 col-sm-12 mb-3">
+            <div class="card" style="max-width: 400px;">
+                <img class="card-img-top" src="~/estilos/img/car-icon.png" alt="Card image cap">
+                <div class="card-body">
+                    <h4 class="card-title">Matricula: CAC-808</h4>
+                    <p style="font-size:15px !important">Alberto Rodriguez</p>
+                    <div class="d-flex justify-content-between flex-wrap">
+                        <div class="mb-1">
+                            <a href="#" class="btn btn-agree btn-sm">Detalles</a>
+                        </div>
+                        <div class="mb-1">
+                            <a href="#" class="btn btn-modify btn-sm">Modificar</a>
+                        </div>
+                        <div class="mb-1">
+                            <a href="#" class="btn btn-delete btn-sm">Eliminar</a>
+                        </div>
+                    </div>
+                    <p class="card-text mt-3">Progreso</p>
+                    <span class="font-custom w-100">Listo</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+

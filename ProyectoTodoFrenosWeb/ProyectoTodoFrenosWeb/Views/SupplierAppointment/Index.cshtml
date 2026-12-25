@@ -1,0 +1,95 @@
+﻿@model IEnumerable<DAL.Models.SupplierAppointment>
+
+@{
+    ViewData["Title"] = "Index";
+    var successMessage = TempData["SuccessMessage"] as string;
+    var errorMessage = TempData["ErrorMessage"] as string;
+}
+<link href="~/estilos/css/custom.css" rel="stylesheet" />
+
+<div class="container mt-5">
+    <h2 style="text-align:center;">Gestión de Citas Proveedores</h2>
+
+    <div class="mb-2">
+        <a asp-action="Create" class="btn btn-agree mb-1">
+            Nueva Cita
+            <i class="ms-1 fa-solid fa-file-lines"></i>
+        </a>
+    </div>
+
+    <div class="container-border-custom mb-2">
+        <div class="table-responsive">
+            <div id="dataTable_wrapper" class="dataTables_wrapper">
+                <div class="col-sm-12">
+                    <h3>Citas Proveedores</h3>
+                    <table id="myDataTable" class="table table-bordered dataTable" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th class="th-bg-custom">Email</th>
+                                <th class="th-bg-custom">Fecha de Cita</th>
+                                <th class="th-bg-custom">Motivo</th>
+                                <th class="th-bg-custom">Estado</th>
+                                <th class="th-bg-custom">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr id="appointment-@item.SupplierAppointId" class="appointment-row @(item.AppointState == 0 ? "has-actions" : "")">
+                                    <td class="text-center align-middle">@item.SupplierEmail</td>
+                                    <td class="text-center align-middle">@item.AppointCreationDate?.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="text-center align-middle">@item.Reason</td>
+                                    <td class="text-center align-middle">
+                                        @{
+                                            string estado = item.AppointState == 1 ? "Pendiente" :
+                                            item.AppointState == 2 ? "Aceptado" :
+                                            item.AppointState == 0 ? "Rechazado" :
+                                            "Sin estado";
+                                        }
+                                        @estado
+                                    </td>
+                                    <td class="d-flex flex-column align-items-center">
+                                        <a class="btn btn-details btn-action" asp-action="Details" asp-route-id="@item.SupplierAppointId">Detalles</a>
+
+                                        @if (item.AppointState == 1)
+                                        {
+                                            <form id="acceptForm-@item.SupplierAppointId" asp-action="AcceptSupplierAppointment" method="post" class="d-inline">
+                                                <input type="hidden" name="id" value="@item.SupplierAppointId" />
+                                                <button type="submit" class="btn btn-active-custom btn-action"
+                                                        style="width: 150px !important; font-size: 18px !important;"
+                                                        data-id="@item.SupplierAppointId">Aceptar</button>
+                                            </form>
+                                            <form id="rejectForm-@item.SupplierAppointId" asp-action="RejectSupplierAppointment" method="post" class="d-inline">
+                                                <input type="hidden" name="id" value="@item.SupplierAppointId" />
+                                                <button type="submit" class="btn btn-delete btn-action" 
+                                                        style="width: 150px !important; font-size: 18px !important;" 
+                                                        data-id="@item.SupplierAppointId">Rechazar
+                                                </button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/estilos/js/jquery-1.11.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+        $('#myDataTable').DataTable({
+            "language": {
+                "url": "https://cdn.datatables.net/plug-ins/1.10.24/i18n/Spanish.json"
+            },
+            "info": false,
+            "order": [[1, "asc"]],
+            "columnDefs": [
+                { "type": "datetime", "targets": 1 }
+            ]
+        });
+    });
+</script>

@@ -1,0 +1,96 @@
+﻿@model DAL.Models.Vehicle
+
+@{
+    ViewData["Title"] = "Editar Vehículo";
+}
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Editar Vehículo</h2>
+    <hr />
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    @using (Html.BeginForm("Edit", "Vehicles", FormMethod.Post))
+                    {
+                        @Html.HiddenFor(m => m.VehicleId)
+                        @Html.HiddenFor(m => m.UserId)
+                        @Html.HiddenFor(m => m.CarState)
+
+                        <div class="mb-3">
+                            <label for="Brand" class="form-label">Marca</label>
+                            @Html.TextBoxFor(m => m.Brand, new { @class = "form-control", placeholder = "Marca del vehículo", @required = "true" })
+                            <span asp-validation-for="Brand" class="text-danger"></span>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="Plate" class="form-label">Placa</label>
+                                @Html.TextBoxFor(m => m.Plate, new { @class = "form-control", placeholder = "Número de placa", @required = "true" })
+                                <span asp-validation-for="Plate" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label for="ModelYear" class="form-label">Modelo</label>
+                                @Html.TextBoxFor(m => m.ModelYear, new { @class = "form-control", placeholder = "Modelo", @required = "true" })
+                                <span asp-validation-for="ModelYear" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-5">
+                                <label for="CreationDate" class="form-label">Fecha Registro</label>
+                                @Html.TextBoxFor(m => m.CreationDate, new { @class = "form-control", @required = "true" })
+                                <span asp-validation-for="CreationDate" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+
+                            <div class="col-md-4">
+                                <label for="TypeVeh" class="form-label">Tipo de Vehículo</label>
+                                @{
+                                    var tipoVehicylo = new List<SelectListItem>
+                            {
+                            new SelectListItem { Value = "Liviano", Text = "Liviano" },
+                            new SelectListItem { Value = "Semiliviano", Text = "Semiliviano" },
+                            new SelectListItem { Value = "Pesado", Text = "Pesado" }
+                            };
+                                }
+                                @Html.DropDownListFor(m => m.TypeVeh, tipoVehicylo, new { @class = "form-select", @required = "true" })
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-agree w-100">Guardar</button>
+                        </div>
+
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                <ul class="mt-2">
+                                    @foreach (var key in ViewData.ModelState.Keys)
+                                    {
+                                        foreach (var error in ViewData.ModelState[key].Errors)
+                                        {
+                                            <li>@error.ErrorMessage</li>
+                                        }
+                                    }
+                                </ul>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+
+

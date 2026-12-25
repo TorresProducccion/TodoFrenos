@@ -1,0 +1,96 @@
+﻿@model IEnumerable<DAL.Models.Vehicle>
+
+@{
+    ViewData["Title"] = "MyVehicles";
+}
+<style>
+    .btn-action {
+        display: inline-block;
+        padding: 0.375rem 0.4rem;
+        font-size: 0.875rem;
+        font-weight: 400;
+        text-align: center;
+        text-decoration: none;
+        vertical-align: middle;
+        cursor: pointer;
+        border: 1px solid transparent;
+        border-radius: 0.25rem;
+        transition: all 0.15s ease-in-out;
+        width: 100px;
+        max-width: 120px;
+        margin: 0.1rem;
+    }
+</style>
+
+<div class="justify-content-center mt-5">
+    <h2 class="text-center mb-4">Mis Vehículos</h2>
+</div>
+<div class="container mb-5">
+    <div class="row justify-content-center">
+        <div class="text-center">
+            <a class="btn btn-agree" style="font-weight:bold !important; margin-bottom:8%" asp-action="Create">Agregar Nuevo Vehículo <i class="fa-solid fa-car"></i> <i class="fa-solid fa-plus"></i></a>
+        </div>
+        @foreach (var item in Model)
+        {
+            @if (item.CarState == 1)
+            {
+                <div class="col-lg-4 col-md-6 col-sm-12 mb-3 mt-2">
+                <div style="margin-left:30px">
+                    <div class="card" style="max-width: 350px;">
+                        <div class="card-img-top text-center py-4">
+                            <i class="fas fa-car fa-4x" style="color: #b7bfc7;"></i>
+                        </div>
+                        <div class="card-body">
+                            <h4 class="card-title">Placa: @Html.DisplayFor(modelItem => item.Plate)</h4>
+                            <p style="font-size:15px !important">@ViewBag.CompleateName</p>
+                            <div class="d-flex flex-column flex-md-row justify-content-between">
+                                <div class="mb-1">
+                                    <a class="btn btn-details btn-action" asp-action="Details" asp-route-id="@item.VehicleId">Detalles</a>
+                                </div>
+                                <div class="mb-1">
+                                    <a class="btn btn-modify btn-action" asp-action="EditMyVehicles" asp-route-id="@item.VehicleId">Editar</a>
+                                </div>
+                                <div class="mb-1">
+                                    <button type="button" class="btn btn-delete btn-action AbrirModal" data-bs-toggle="modal" data-bs-target="#exampleModal"
+                                            data-id="@item.VehicleId" style="font:bold;font-size:18px">
+                                        Eliminar
+                                    </button>
+                                </div>
+                            </div>
+                            <a class="btn btn-inspections w-100 mt-3" href="@Url.Action("Index","VehicleInspections", new { id = @item.VehicleId })">Historial de Inspecciones</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            }
+        }
+    </div>
+</div>
+
+<script src="~/estilos/js/jquery-1.11.0.min.js"></script>
+<script>
+    $(".AbrirModal").click(function () {
+        var vehicleId = $(this).attr("data-id");
+        $("#VehicleId").val(vehicleId);
+        $("#confirmDeleteButton").attr("href", "/Vehicles/DeleteMyVehicles/" + vehicleId);
+    });
+</script>
+
+<!-- Modal -->
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Confirmación</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                ¿Está seguro de eliminar este Vehiculo?
+            </div>
+            <div class="modal-footer">
+                <input type="hidden" id="VehicleId" name="id" value="" />
+                <a id="confirmDeleteButton" href="#" class="btn btn-primary">Confirmar</a>
+            </div>
+        </div>
+    </div>
+</div>
