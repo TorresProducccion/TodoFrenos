@@ -1,0 +1,106 @@
+﻿@model IEnumerable<ProyectoTodoFrenosWeb.ViewModels.PlayRollDTO>
+
+@{
+    ViewBag.Title = "Lista de Nóminas";
+    var successMessage = TempData["SuccessMessage"] as string;
+    var errorMessage = TempData["ErrorMessage"] as string;
+}
+<link href="~/estilos/css/custom.css" rel="stylesheet" />
+
+
+<div class="container mt-5">
+    <h2 style="text-align:center;">Lista de Nóminas</h2>
+
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @successMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @errorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @* <div class="mb-2">
+        <a asp-action="Create" class="btn btn-agree mb-1">
+            Nueva Nómina
+            <i class="ms-1 fa-solid fa-file-lines"></i>
+        </a>
+    </div> *@
+    <div class="container-border-custom mb-2">
+        <div class="table-responsive">
+            <div id="dataTable_wrapper" class="dataTables_wrapper">
+                <div class="col-sm-12">
+                    <div class="col-sm-12">
+                        <table id="myDataTable" class="table table-bordered dataTable" style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th class="th-bg-custom">Nómina ID</th>
+                                    <th class="th-bg-custom">Cédula</th>
+                                    <th class="th-bg-custom">Nombre Completo</th>
+                                    <th class="th-bg-custom">Puesto</th>
+                                    <th class="th-bg-custom">Fecha Inicio</th>
+                                    <th class="th-bg-custom">Fecha Fin</th>
+                                    <th class="th-bg-custom">Salario Neto</th>
+                                    <th class="th-bg-custom">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td class="text-center align-middle">@item.NominaId</td>
+                                        <td class="text-center align-middle">@item.Cedula</td>
+                                        <td class="text-center align-middle">@item.NombreCompleto</td>
+                                        <td class="text-center align-middle">@item.Puesto</td>
+                                        <td class="text-center align-middle">@item.FechaInicio?.ToString("dd/MM/yyyy")</td>
+                                        <td class="text-center align-middle">@item.FechaFin?.ToString("dd/MM/yyyy")</td>
+                                        <td class="text-center align-middle">₡@item.SalarioNeto?.ToString("N")</td>
+
+                                        <td class="d-flex flex-column align-items-center">
+                                            <form method="post" asp-controller="Playroll" asp-action="DownloadPdf">
+                                                <input type="hidden" name="nominaId" value="@item.NominaId" />
+                                                <button class="btn btn-download btn-action"
+                                                        style="width: 150px !important; font-size: 18px !important;"
+                                                        type="submit">
+                                                    Descargar
+                                                </button>
+                                            </form>
+                                            <a href="@Url.Action("Details", "Playroll", new { nominaId = item.NominaId })" class="btn btn-details btn-action">Detalles</a>
+                                            <a href="@Url.Action("Create", "Planilla", new { nominaId = item.NominaId })" class="btn btn-agree btn-action">Planilla +</a>
+                                            <a href="@Url.Action("Index", "Planilla", new { nominaId = item.NominaId })" class="btn btn-active-custom btn-action">Ver Planilla</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/estilos/js/jquery-1.11.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+        $('#myDataTable').DataTable({
+            "language": {
+                "url": "https://cdn.datatables.net/plug-ins/1.10.24/i18n/Spanish.json"
+            },
+            "info": false,
+            "order": [[4, "asc"]],
+            "columnDefs": [
+                { "type": "datetime", "targets": 4 }
+            ]
+        });
+    });
+</script>
+
+

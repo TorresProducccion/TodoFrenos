@@ -1,0 +1,64 @@
+﻿@model DAL.Models.Product
+
+@{
+    ViewData["Title"] = "Agregar Productos";
+}
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Agregar Producto</h2>
+    <hr />
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form asp-action="Create" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                        @Html.HiddenFor(model => model.StateProdc)
+                        <div class="form-group mb-3">
+                            <label asp-for="ProductName" class="form-label">Nombre del Producto</label>
+                            <input asp-for="ProductName" class="form-control" placeholder="Ingrese el nombre del producto" />
+                            <span asp-validation-for="ProductName" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Price" class="form-label">Precio</label>
+                            <input asp-for="Price" class="form-control" />
+                            <span asp-validation-for="Price" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="CategoryId" class="form-label">Categoría</label>
+                            <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.CategoryId">
+                            </select>
+                            <span asp-validation-for="CategoryId" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Stock" class="form-label">Stock</label>
+                            <input asp-for="Stock" class="form-control" />
+                            <span asp-validation-for="Stock" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="imagen" class="form-label">Imagen</label>
+                            <input type="file" name="imagen" id="imagen" class="form-control" accept="image/jpeg" />
+                            <span asp-validation-for="ImageProduct" class="text-danger"></span>
+                        </div>
+
+                        <div class="text-center">
+                            <input type="submit" value="Agregar Producto" class="btn btn-agree w-100" />
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
